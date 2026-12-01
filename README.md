@@ -766,7 +766,13 @@ python3 entrypoint.py workflow nQk99FC9E7giNMRL
 
 ### Pruebas
 
-No hay suite de pruebas automatizadas en el proyecto. Si quieres añadir pruebas en el futuro, puedes configurar Jest (o Vitest) y definir un script `test` en `package.json`.
+`npm test` ejecuta las pruebas unitarias del layout, compila y verifica `_site/`, y prueba las interacciones principales en Chrome/Chromium. Instala las dependencias con `npm ci`; para las pruebas de navegador instala Chrome/Chromium o define `CHROME_PATH` con la ruta del ejecutable. Las pruebas no llaman a Analytics, reservas ni formularios externos.
+
+- `npm run test:unit`: configuración, navegación, hero y pie de página compartidos.
+- `npm run test:ui`: navegación móvil, habitaciones, carrusel, enlaces de reserva, contacto del tour, cotización de eventos, avisos y popup; requiere un `_site/` actualizado (`npm run build:site`). También comprueba contenido esencial y desbordamiento horizontal en móvil y escritorio.
+- `npm run build:site`: comprueba archivos publicados, enlaces locales, metadatos, sitemap y JSON-LD.
+
+CI ejecuta estas pruebas en cada PR. Lighthouse informa métricas de rendimiento y accesibilidad, pero sus umbrales son avisos. Los archivos `appscript/*/tests.js` pertenecen a los servicios de Google Apps Script y requieren ese entorno; no forman parte de la suite del frontend.
 
 ### Optimización de imágenes
 La única herramienta de redimensionamiento es el script Python en `resize/`. No hay script npm; usar Python directamente:

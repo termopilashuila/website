@@ -34,8 +34,17 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Build
         run: npm run build
+
+      - name: Assemble and verify published site
+        run: npm run site:assemble && npm run site:check
+
+      - name: Browser interaction tests
+        run: npm run test:ui
 
       - name: Sitemap validate
         run: npm run sitemap:validate
