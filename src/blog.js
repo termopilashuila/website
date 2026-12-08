@@ -25,7 +25,6 @@ class BlogHandler {
         this.blogCards = document.querySelectorAll('.blog-card');
 
         if (this.categoryButtons.length === 0) {
-            console.warn('No category buttons found');
             return;
         }
 
@@ -34,7 +33,6 @@ class BlogHandler {
             button.addEventListener('click', (e) => this.handleCategoryFilter(e));
         });
 
-        console.log(`Initialized blog category filters: ${this.categoryButtons.length} buttons, ${this.blogCards.length} cards`);
     }
 
     initializeBlogCards() {

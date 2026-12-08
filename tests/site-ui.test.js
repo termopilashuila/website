@@ -171,6 +171,32 @@ test('room filters, carousel and booking links remain usable', async () => {
   } finally { await page.close(); }
 });
 
+test('carousel navigation reports one event name with direction and method', async () => {
+  const page = await openPage('/alojamiento.html');
+  try {
+    const events = await page.evaluate(() => {
+      const observed = [];
+      window.gtag = (...args) => observed.push(args);
+      const carousel = document.querySelector('.room-card .room-carousel');
+      carousel.querySelector('.carousel-button.next').click();
+      carousel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      carousel.querySelectorAll('.dot')[2].click();
+      const start = new Event('touchstart');
+      Object.defineProperty(start, 'touches', { value: [{ clientX: 200 }] });
+      carousel.dispatchEvent(start);
+      const end = new Event('touchend');
+      Object.defineProperty(end, 'changedTouches', { value: [{ clientX: 100 }] });
+      carousel.dispatchEvent(end);
+      return observed;
+    });
+    assert.equal(events.length, 4);
+    assert.ok(events.every((event) => event[1] === 'alojamiento_carousel_navigate'));
+    assert.deepEqual(events.map((event) => event[2].method), ['click', 'keyboard', 'dot', 'swipe']);
+    assert.deepEqual(events.map((event) => event[2].direction), ['next', 'previous', 'next', 'next']);
+    assert.ok(events.every((event) => event[2].room_name));
+  } finally { await page.close(); }
+});
+
 test('booking CTA reports intent without reporting a completed sale', async () => {
   const page = await openPage('/alojamiento.html');
   try {

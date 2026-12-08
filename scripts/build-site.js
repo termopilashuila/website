@@ -45,6 +45,7 @@ const EXCLUDED_PATTERNS = [
   /\.LICENSE\.txt$/,
   /\.map$/,
   /^assets\/data\//, // internal spreadsheets
+  /^dist\/components\/components\.js$/, // obsolete bundle; no published page references it
 ];
 
 function isExcluded(rel) {

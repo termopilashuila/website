@@ -19,7 +19,6 @@ export function initTourExperienceLazyLoading(): void {
     // Use class toggle instead of inline styles
     item.classList.remove('lazy-hidden');
     item.classList.add('lazy-visible');
-    console.log('Item revealed:', item.querySelector('h3')?.textContent);
   };
 
   // Create intersection observer with more generous margins for desktop
@@ -45,13 +44,11 @@ export function initTourExperienceLazyLoading(): void {
   experienceItems.forEach((item, index) => {
     if (index >= initialItemsToShow) {
       observer.observe(item);
-      console.log('Observing item:', item.querySelector('h3')?.textContent);
       
       // Fallback: If the item hasn't been revealed after 5 seconds of page load,
       // reveal it anyway (this helps with browsers where IntersectionObserver might not work well)
       setTimeout(() => {
         if (item.classList.contains('lazy-hidden')) {
-          console.log('Fallback revealing item:', item.querySelector('h3')?.textContent);
           revealItem(item as HTMLElement);
           observer.unobserve(item);
         }
@@ -114,7 +111,6 @@ export function initTourExperienceLazyLoading(): void {
     // Fallback: Load the image after a timeout if it hasn't loaded yet
     setTimeout(() => {
       if (imgElement.src.includes('data:image')) {
-        console.log('Fallback loading image:', index);
         loadImage(imgElement);
         imageObserver.unobserve(imgElement);
       }
