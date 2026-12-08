@@ -4,6 +4,9 @@
   var key = 'termopilas_cookie_consent';
   var gaId = 'G-2406CNRCX9';
   var metaId = '760911966545667';
+  var scriptTag = document.currentScript;
+  var gaEnabled = !scriptTag || scriptTag.getAttribute('data-ga') !== 'false';
+  var metaEnabled = !scriptTag || scriptTag.getAttribute('data-meta') !== 'false';
   var choice;
   var loaded = false;
   var banner;
@@ -19,27 +22,31 @@
     if (loaded) return;
     loaded = true;
 
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', gaId);
-    var ga = document.createElement('script');
-    ga.async = true;
-    ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
-    document.head.appendChild(ga);
+    if (gaEnabled) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', gaId);
+      var ga = document.createElement('script');
+      ga.async = true;
+      ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+      document.head.appendChild(ga);
+    }
 
-    var fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
-    fbq.queue = [];
-    fbq.loaded = true;
-    fbq.version = '2.0';
-    window.fbq = fbq;
-    window._fbq = fbq;
-    fbq('init', metaId);
-    fbq('track', 'PageView');
-    var meta = document.createElement('script');
-    meta.async = true;
-    meta.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(meta);
+    if (metaEnabled) {
+      var fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+      fbq.queue = [];
+      fbq.loaded = true;
+      fbq.version = '2.0';
+      window.fbq = fbq;
+      window._fbq = fbq;
+      fbq('init', metaId);
+      fbq('track', 'PageView');
+      var meta = document.createElement('script');
+      meta.async = true;
+      meta.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(meta);
+    }
   }
 
   function clearTrackingCookies() {

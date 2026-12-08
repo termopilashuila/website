@@ -117,6 +117,32 @@ test('analytics and Meta load only after cookie consent, and the choice persists
   }
 });
 
+test('consent loader respects pages that only use GA4 or Meta', async () => {
+  for (const [disabled, expected, excluded] of [
+    ['meta', 'googletagmanager.com/gtag/js', 'connect.facebook.net/en_US/fbevents.js'],
+    ['ga', 'connect.facebook.net/en_US/fbevents.js', 'googletagmanager.com/gtag/js'],
+  ]) {
+    const page = await openPage('/offline.html');
+    try {
+      const scripts = await page.evaluate(async (provider) => {
+        localStorage.setItem('termopilas_cookie_consent', 'accepted');
+        const script = document.createElement('script');
+        script.src = '/assets/js/consent.js';
+        script.setAttribute(`data-${provider}`, 'false');
+        const done = new Promise((resolve) => { script.onload = resolve; });
+        document.head.appendChild(script);
+        await done;
+        return [...document.querySelectorAll('script[src]')].map((element) => element.src);
+      }, disabled);
+      assert.ok(scripts.some((url) => url.includes(expected)), `${expected} should load`);
+      assert.ok(!scripts.some((url) => url.includes(excluded)), `${excluded} should stay blocked`);
+    } finally {
+      await page.evaluate(() => localStorage.removeItem('termopilas_cookie_consent'));
+      await page.close();
+    }
+  }
+});
+
 test('key pages keep a hero, main content and contact footer on desktop and mobile', async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     for (const route of ['/', '/alojamiento.html', '/tour.html', '/salon.html']) {
