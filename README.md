@@ -782,7 +782,9 @@ python3 entrypoint.py workflow nQk99FC9E7giNMRL
 
 - `npm run test:unit`: configuración, navegación, hero y pie de página compartidos.
 - `npm run test:ui`: navegación móvil, habitaciones, carrusel, enlaces de reserva, contacto del tour, cotización de eventos, avisos y popup; requiere un `_site/` actualizado (`npm run build:site`). También comprueba contenido esencial y desbordamiento horizontal en móvil y escritorio.
-- `npm run build:site`: comprueba archivos publicados, enlaces locales, metadatos, sitemap y JSON-LD.
+- `npm run build:site`: comprueba archivos publicados, enlaces locales, metadatos, sitemap, JSON-LD y que GA4/Meta solo se carguen mediante consentimiento.
+
+El sitio pide permiso antes de cargar GA4 o Meta Pixel. La elección se guarda en `localStorage` como `termopilas_cookie_consent` y puede cambiarse desde `/privacidad.html`. `npm run config:inject` sincroniza los IDs de `scripts/site-config.json` con `assets/js/consent.js`; no inserta etiquetas de seguimiento en HTML.
 
 CI ejecuta estas pruebas en cada PR. Lighthouse informa métricas de rendimiento y accesibilidad, pero sus umbrales son avisos. Los archivos `appscript/*/tests.js` pertenecen a los servicios de Google Apps Script y requieren ese entorno; no forman parte de la suite del frontend.
 

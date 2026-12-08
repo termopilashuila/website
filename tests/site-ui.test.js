@@ -76,6 +76,47 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
+test('analytics and Meta load only after cookie consent, and the choice persists', async () => {
+  const page = await openPage('/');
+  const trackerRequests = [];
+  page.on('request', (request) => {
+    if (/googletagmanager\.com\/gtag\/js|connect\.facebook\.net\/en_US\/fbevents\.js|facebook\.com\/tr\?/.test(request.url())) {
+      trackerRequests.push(request.url());
+    }
+  });
+  try {
+    await page.evaluate(() => localStorage.removeItem('termopilas_cookie_consent'));
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(trackerRequests.length, 0, 'first visit must not request trackers');
+    assert.ok(await page.$('.cookie-consent'), 'first visit should show the banner');
+    await page.click('[data-cookie-choice="rejected"]');
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(trackerRequests.length, 0, 'rejection must persist without tracking');
+    assert.equal(await page.$('.cookie-consent'), null, 'banner should stay hidden after rejection');
+
+    await page.evaluate(() => window.termopilasCookieConsent.openPreferences());
+    await page.click('[data-cookie-choice="accepted"]');
+    await page.waitForFunction(() => window.termopilasCookieConsent.getChoice() === 'accepted');
+    assert.ok(trackerRequests.some((url) => url.includes('googletagmanager.com/gtag/js')), 'GA4 should load after acceptance');
+    assert.ok(trackerRequests.some((url) => url.includes('connect.facebook.net/en_US/fbevents.js')), 'Meta should load after acceptance');
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(await page.$('.cookie-consent'), null, 'acceptance should persist');
+    const requestsBeforeRevocation = trackerRequests.length;
+    await page.evaluate(() => { document.cookie = '_ga=example; Path=/'; document.cookie = '_fbp=example; Path=/'; });
+    await page.evaluate(() => window.termopilasCookieConsent.openPreferences());
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'load' }),
+      page.click('[data-cookie-choice="rejected"]'),
+    ]);
+    assert.equal(trackerRequests.length, requestsBeforeRevocation, 'revocation must stop tracking on reload');
+    assert.equal(await page.evaluate(() => window.termopilasCookieConsent.getChoice()), 'rejected');
+    assert.equal(await page.evaluate(() => document.cookie.includes('_ga=') || document.cookie.includes('_fbp=')), false, 'revocation should clear first-party tracking cookies');
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('termopilas_cookie_consent'));
+    await page.close();
+  }
+});
+
 test('key pages keep a hero, main content and contact footer on desktop and mobile', async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     for (const route of ['/', '/alojamiento.html', '/tour.html', '/salon.html']) {

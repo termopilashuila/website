@@ -3,21 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/assets/js/consent.js"></script>
+    <link rel="stylesheet" href="/styles/consent.css">
     <title>Política de Privacidad - Finca Termópilas</title>
     <meta name="description" content="Política de privacidad de Finca Termópilas. Conoce cómo protegemos y manejamos tu información personal según la normativa colombiana de protección de datos.">
     <link rel="canonical" href="https://termopilas.co/privacidad.html">
     <meta name="keywords" content="política de privacidad, protección de datos, Finca Termópilas, LGPD Colombia, datos personales">
     <meta name="author" content="Finca Termópilas">
     
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2406CNRCX9"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-2406CNRCX9');
-    </script>    <!-- Favicon -->
+    <!-- Favicon -->
     <link rel="icon" href="assets/images/favicon.png" type="image/png">
     
     <!-- Critical CSS -->
@@ -181,23 +175,7 @@
     <!-- JavaScript -->
     <script src="dist/main.js" defer></script>
 
-    <!-- Meta Pixel Code -->
-    <script>
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '760911966545667');
-        fbq('track', 'PageView');
-    </script>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=760911966545667&ev=PageView&noscript=1"
-    /></noscript>
-    <!-- End Meta Pixel Code -->
+
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
@@ -377,7 +355,8 @@
                             <li><strong>Cookies de funcionalidad:</strong> Recordar preferencias del usuario</li>
                             <li><strong>Cookies de marketing:</strong> Personalizar contenido y anuncios</li>
                         </ul>
-                        <p>Puedes configurar tu navegador para rechazar cookies, aunque esto puede afectar la funcionalidad del sitio.</p>
+                        <p>Las cookies de análisis y publicidad se activan solo si las aceptas. Puedes rechazarlas y seguir usando el sitio.</p>
+                        <p><button type="button" onclick="window.termopilasCookieConsent.openPreferences()">Cambiar preferencias de cookies</button></p>
                     </div>
 
                     <div class="privacy-item">
@@ -575,4 +554,4 @@
         });
     </script>
 </body>
-</html> 
+</html>

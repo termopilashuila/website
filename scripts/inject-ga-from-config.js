@@ -1,51 +1,13 @@
 #!/usr/bin/env node
-/**
- * Injects GA ID from scripts/site-config.json into all HTML files.
- * Run after changing site-config.json so a single config drives analytics.
- */
-
+/** Keep the consent controller's GA4 ID in sync with site-config.json. */
 const fs = require('fs');
 const path = require('path');
 
-const REPO_ROOT = path.resolve(__dirname, '..');
-const CONFIG_PATH = path.join(__dirname, 'site-config.json');
-
-const HTML_DIRS = ['.', 'cata', 'trabajo', 'blog', 'coliving', 'tour', 'appscript/eventos', 'appscript/tour', 'appscript/subscribe'];
-
-function listHtmlFiles() {
-  const files = [];
-  for (const dir of HTML_DIRS) {
-    const abs = path.join(REPO_ROOT, dir);
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) continue;
-    for (const name of fs.readdirSync(abs)) {
-      if (name.endsWith('.html')) {
-        files.push(path.join(abs, name));
-      }
-    }
-  }
-  return files;
-}
-
-function main() {
-  const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
-  const gaId = config.gaId;
-  if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId)) {
-    console.error('Invalid gaId in site-config.json');
-    process.exit(1);
-  }
-  const files = listHtmlFiles();
-  const gaIdRegex = /G-[A-Z0-9]{10,}/g;
-  let total = 0;
-  for (const file of files) {
-    let content = fs.readFileSync(file, 'utf8');
-    const before = content;
-    content = content.replace(gaIdRegex, gaId);
-    if (content !== before) {
-      fs.writeFileSync(file, content, 'utf8');
-      total++;
-    }
-  }
-  console.log(`✅ GA ID from config applied to ${total} HTML file(s)`);
-}
-
-main();
+const config = require('./site-config.json');
+if (!/^G-[A-Z0-9]+$/.test(config.gaId)) throw new Error('Invalid gaId in site-config.json');
+const file = path.join(__dirname, '../assets/js/consent.js');
+const source = fs.readFileSync(file, 'utf8');
+const pattern = /var gaId = 'G-[A-Z0-9]+';/g;
+if ([...source.matchAll(pattern)].length !== 1) throw new Error('Missing GA4 ID in consent.js');
+fs.writeFileSync(file, source.replace(pattern, `var gaId = '${config.gaId}';`));
+console.log('GA4 ID updated in consent.js');
