@@ -32,6 +32,18 @@ Este repositorio contiene el código fuente del sitio web oficial de Finca Term�
 - Google Fonts (Lora y Montserrat)
 - Google Analytics para seguimiento de usuario
 
+## Medición de reservas y contactos
+
+`src/ts/utils/conversionTracking.ts` registra eventos GA4 con nombres estables
+cuando el visitante abre el motor de LobbyPMS (`booking_engine_open`), un enlace
+de WhatsApp (`whatsapp_link_open`) o la plataforma HiEvents
+(`events_platform_open`). Los parámetros incluyen el área de producto, la ruta
+y el destino; en alojamiento también se incluye el nombre de la habitación.
+Estos eventos representan **intención**, no una reserva, mensaje enviado ni
+venta confirmada. Las conversiones finales deben conciliarse con LobbyPMS,
+Chatwoot/WhatsApp y HiEvents. El carrusel de alojamiento usa un solo nombre
+de evento con la acción y habitación como parámetros.
+
 ## Estructura del proyecto
 
 ```

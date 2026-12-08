@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospedaje con piscina en Rivera, Huila | Finca Termópilas</title>
-    <meta name="description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Reserva por WhatsApp.">
+    <title>Cabaña y habitaciones con piscina en Rivera, Huila | Finca Termópilas</title>
+    <meta name="description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Consulta disponibilidad y reserva en línea o por WhatsApp.">
     <link rel="canonical" href="https://termopilas.co/alojamiento.html">
     <link rel="preload" as="image" href="/assets/images/alojamiento/header.avif" type="image/avif" fetchpriority="high">
     <meta name="keywords" content="Finca Termópilas, alojamiento Huila, alojamiento de lujo, Rivera, habitaciones con vista">
@@ -26,15 +26,15 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://termopilas.co/alojamiento.html">
-    <meta property="og:title" content="Hospedaje con piscina en Rivera, Huila | Finca Termópilas">
-    <meta property="og:description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Reserva por WhatsApp.">
+    <meta property="og:title" content="Cabaña y habitaciones con piscina en Rivera, Huila | Finca Termópilas">
+    <meta property="og:description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Consulta disponibilidad y reserva en línea o por WhatsApp.">
     <meta property="og:image" content="https://termopilas.co/assets/images/alojamiento/cabana-1/image1.png">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://termopilas.co/alojamiento.html">
-    <meta name="twitter:title" content="Hospedaje con piscina en Rivera, Huila | Finca Termópilas">
-    <meta name="twitter:description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Reserva por WhatsApp.">
+    <meta name="twitter:title" content="Cabaña y habitaciones con piscina en Rivera, Huila | Finca Termópilas">
+    <meta name="twitter:description" content="Cabaña y habitaciones para 2 a 6 personas en Rivera, Huila, con piscina, wifi y vista al viñedo y al cacao, cerca de los termales. Consulta disponibilidad y reserva en línea o por WhatsApp.">
     <meta name="twitter:image" content="https://termopilas.co/assets/images/alojamiento/cabana-1/image1.png">
     
     <!-- CSS -->
@@ -815,25 +815,6 @@
 
         // Add Google Analytics event tracking for all buttons
         document.addEventListener('DOMContentLoaded', function() {
-            // Track room booking buttons
-            const bookButtons = document.querySelectorAll('.book-button');
-            bookButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    // Get the room title from the parent card
-                    const roomCard = this.closest('.room-card');
-                    const roomTitle = roomCard.querySelector('.room-title').textContent;
-                    
-                    // Send Google Analytics event
-                    gtag('event', `alojamiento_room_booking_${roomTitle.toLowerCase().replace(/\s+/g, '_')}`, {
-                        'event_category': 'Reservations',
-                        'event_label': `${roomTitle} - Booking Button`,
-                        'room_name': roomTitle,
-                        'page': 'alojamiento',
-                        'value': 1
-                    });
-                });
-            });
-
             // Track filter buttons
             const filterButtons = document.querySelectorAll('.filter-button');
             filterButtons.forEach(button => {
@@ -841,7 +822,7 @@
                     const filterValue = this.getAttribute('data-filter');
                     const filterText = this.textContent;
                     
-                    gtag('event', `alojamiento_filter_${filterValue}`, {
+                    gtag('event', 'alojamiento_filter', {
                         'event_category': 'Navigation',
                         'event_label': `Filter: ${filterText}`,
                         'filter_type': filterValue,
@@ -855,13 +836,6 @@
             const whatsappButton = document.getElementById('whatsapp-button');
             if (whatsappButton) {
                 whatsappButton.addEventListener('click', function() {
-                    // GA4 standard event: generate_lead
-                    gtag('event', 'generate_lead', {
-                        'event_category': 'Contact',
-                        'event_label': 'WhatsApp Button - Alojamiento',
-                        'page': 'alojamiento',
-                        'value': 1
-                    });
 
                     // Meta Pixel standard event: Contact
                     if (window.fbq && typeof window.fbq === 'function') {
@@ -928,7 +902,6 @@
                 // Get room name for analytics
                 const roomCard = carousel.closest('.room-card');
                 const roomTitle = roomCard.querySelector('.room-title').textContent;
-                const roomSlug = roomTitle.toLowerCase().replace(/\s+/g, '_');
 
                 function showImage(index) {
                     images.forEach(img => img.classList.remove('active'));
@@ -945,7 +918,7 @@
                     
                     // Track carousel navigation
                     if (source !== 'auto') {
-                        gtag('event', `alojamiento_carousel_next_${roomSlug}`, {
+                        gtag('event', 'alojamiento_carousel_interaction', {
                             'event_category': 'Engagement',
                             'event_label': `${roomTitle} - Carousel Next`,
                             'room_name': roomTitle,
@@ -962,7 +935,7 @@
                     showImage(newIndex);
                     
                     // Track carousel navigation
-                    gtag('event', `alojamiento_carousel_prev_${roomSlug}`, {
+                    gtag('event', 'alojamiento_carousel_interaction', {
                         'event_category': 'Engagement',
                         'event_label': `${roomTitle} - Carousel Previous`,
                         'room_name': roomTitle,
@@ -982,7 +955,7 @@
                         showImage(index);
                         
                         // Track dot navigation
-                        gtag('event', `alojamiento_carousel_dot_${roomSlug}`, {
+                        gtag('event', 'alojamiento_carousel_interaction', {
                             'event_category': 'Engagement',
                             'event_label': `${roomTitle} - Carousel Dot Navigation`,
                             'room_name': roomTitle,
@@ -998,31 +971,9 @@
                 carousel.addEventListener('keydown', (e) => {
                     if (e.key === 'ArrowLeft') {
                         prevImage();
-                        
-                        // Track keyboard navigation
-                        gtag('event', `alojamiento_carousel_keyboard_prev_${roomSlug}`, {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Keyboard Previous`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'keyboard_previous',
-                            'interaction_type': 'keyboard',
-                            'value': 1
-                        });
                     }
                     if (e.key === 'ArrowRight') {
                         nextImage('keyboard');
-                        
-                        // Track keyboard navigation
-                        gtag('event', `alojamiento_carousel_keyboard_next_${roomSlug}`, {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Keyboard Next`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'keyboard_next',
-                            'interaction_type': 'keyboard',
-                            'value': 1
-                        });
                     }
                 });
 
@@ -1038,31 +989,9 @@
                     touchEndX = e.changedTouches[0].clientX;
                     if (touchStartX - touchEndX > 50) {
                         nextImage('swipe'); // Swipe left
-                        
-                        // Track swipe navigation
-                        gtag('event', `alojamiento_carousel_swipe_next_${roomSlug}`, {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Swipe Next`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'swipe_next',
-                            'interaction_type': 'touch',
-                            'value': 1
-                        });
                     }
                     if (touchEndX - touchStartX > 50) {
                         prevImage(); // Swipe right
-                        
-                        // Track swipe navigation
-                        gtag('event', `alojamiento_carousel_swipe_prev_${roomSlug}`, {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Swipe Previous`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'swipe_previous',
-                            'interaction_type': 'touch',
-                            'value': 1
-                        });
                     }
                 });
 

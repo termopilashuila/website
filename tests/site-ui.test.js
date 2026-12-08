@@ -130,6 +130,21 @@ test('room filters, carousel and booking links remain usable', async () => {
   } finally { await page.close(); }
 });
 
+test('booking CTA reports intent without reporting a completed sale', async () => {
+  const page = await openPage('/alojamiento.html');
+  try {
+    const events = await page.evaluate(() => {
+      const observed = [];
+      window.gtag = (...args) => observed.push(args);
+      document.addEventListener('click', (event) => event.preventDefault(), true);
+      document.querySelector('.room-card .book-button').click();
+      return observed;
+    });
+    assert.equal(events.filter((event) => event[1] === 'booking_engine_open').length, 1);
+    assert.ok(events.every((event) => event[1] !== 'purchase' && event[1] !== 'generate_lead'));
+  } finally { await page.close(); }
+});
+
 test('guest notices stay after the room list', async () => {
   const page = await openPage('/alojamiento.html');
   try {
