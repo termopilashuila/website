@@ -3,6 +3,7 @@ import { initHeader, initGlobalHeader } from './components/header';
 import { initFooter, initGlobalFooter } from './components/footer';
 import { initBlogCategoryFiltering } from './components/blog';
 import { initTourExperienceLazyLoading } from './components/tour';
+import { initConversionTracking } from './utils/conversionTracking';
 import {
   initScrollAnimations,
   initNavbarScroll,
@@ -26,6 +27,7 @@ function initPage(): void {
   initNavbarScroll();
   initSmoothScroll();
   initExternalLinks();
+  initConversionTracking();
 
   // Initialize page-specific components
   switch (pageName) {
@@ -153,4 +155,4 @@ if ('serviceWorker' in navigator) {
 }
 
 // Initialize page when DOM is loaded
-document.addEventListener('DOMContentLoaded', initPage); 
+document.addEventListener('DOMContentLoaded', initPage);

@@ -22,7 +22,7 @@
     "site:assemble": "node scripts/build-site.js",
     "site:check": "node scripts/check-site.js",
     "test": "npm run test:unit && npm run build:site && npm run test:ui",
-    "test:unit": "node --test tests/layout.test.js",
+    "test:unit": "node --test tests/layout.test.js tests/conversion-tracking.test.js",
     "test:ui": "node --test tests/site-ui.test.js",
     "sync:products": "python3 scripts/sync_products_from_woocommerce.py"
   },
