@@ -10,8 +10,8 @@
   4. The blog lives in Ghost: blog.html and every page under blog/ must stay a redirect to
      https://blog.termopilas.co with a canonical pointing to the same URL, so the posts are
      never duplicated on termopilas.co.
-  5. Every indexable page loads Google Analytics with the GA4 id from scripts/site-config.json
-     (gtag.js + gtag('config', id)), so no landing page is published untracked.
+  5. Every indexable page loads the consent controller; no published page loads GA4 or
+     Meta directly before the visitor chooses. The controller uses the configured GA4 id.
 
   Exit code 1 on any problem. Usage: node scripts/check-site.js [siteDir]
 */
@@ -34,7 +34,10 @@ const FORBIDDEN = [
 const problems = [];
 const problem = (file, msg) => problems.push(`${file}: ${msg}`);
 
-const GA_ID = JSON.parse(fs.readFileSync(path.join(__dirname, 'site-config.json'), 'utf8')).gaId;
+const { gaId: GA_ID, fbPixelId: META_ID } = JSON.parse(fs.readFileSync(path.join(__dirname, 'site-config.json'), 'utf8'));
+const consentScript = fs.readFileSync(path.join(SITE, 'assets/js/consent.js'), 'utf8');
+if (!consentScript.includes(GA_ID)) problem('assets/js/consent.js', `GA4 id does not match ${GA_ID}`);
+if (!consentScript.includes(META_ID)) problem('assets/js/consent.js', `Meta id does not match ${META_ID}`);
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -156,14 +159,17 @@ function main() {
       try { JSON.parse(m[1]); } catch (e) { problem(rel, `JSON-LD does not parse: ${e.message}`); }
     }
     const head = headOf(html);
+    if (/googletagmanager\.com\/gtag\/js|connect\.facebook\.net\/en_US\/fbevents\.js|facebook\.com\/tr\?/.test(html)) {
+      problem(rel, 'tracking loads outside the consent controller');
+    }
     const canonicals = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
     canonicalOf[rel] = canonicals;
     if (canonicals.some((c) => !c.startsWith('https://'))) problem(rel, `relative canonical ${canonicals}`);
     if (!isRedirectOrNoindex(html) && rel !== '404.html' && /<head/i.test(html)) {
       indexable.push(rel);
       if (canonicals.length !== 1) problem(rel, `indexable page needs exactly one canonical (has ${canonicals.length})`);
-      if (!head.includes(`googletagmanager.com/gtag/js?id=${GA_ID}`) || !html.includes(`gtag('config', '${GA_ID}')`)) {
-        problem(rel, `indexable page does not load Google Analytics ${GA_ID}`);
+      if (!head.includes('src="/assets/js/consent.js"')) {
+        problem(rel, 'indexable page does not load the consent controller');
       }
     }
   }
