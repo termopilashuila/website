@@ -889,65 +889,43 @@
                     currentIndex = index;
                 }
 
-                function nextImage(source = 'auto') {
-                    const newIndex = (currentIndex + 1) % images.length;
-                    showImage(newIndex);
-                    
-                    // Track carousel navigation
-                    if (source !== 'auto') {
-                        gtag('event', 'alojamiento_carousel_interaction', {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Next`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'next',
-                            'image_index': newIndex,
-                            'value': 1
-                        });
-                    }
-                }
-
-                function prevImage() {
-                    const newIndex = (currentIndex - 1 + images.length) % images.length;
-                    showImage(newIndex);
-                    
-                    // Track carousel navigation
-                    gtag('event', 'alojamiento_carousel_interaction', {
-                        'event_category': 'Engagement',
-                        'event_label': `${roomTitle} - Carousel Previous`,
-                        'room_name': roomTitle,
-                        'page': 'alojamiento',
-                        'carousel_action': 'previous',
-                        'image_index': newIndex,
-                        'value': 1
+                function trackNavigation(direction, method, index) {
+                    gtag('event', 'alojamiento_carousel_navigate', {
+                        room_name: roomTitle,
+                        direction,
+                        method,
+                        image_index: index
                     });
                 }
 
+                function nextImage(method = 'auto') {
+                    const newIndex = (currentIndex + 1) % images.length;
+                    showImage(newIndex);
+                    if (method !== 'auto') trackNavigation('next', method, newIndex);
+                }
+
+                function prevImage(method = 'click') {
+                    const newIndex = (currentIndex - 1 + images.length) % images.length;
+                    showImage(newIndex);
+                    trackNavigation('previous', method, newIndex);
+                }
+
                 // Event listeners
-                nextButton.addEventListener('click', () => nextImage('manual'));
-                prevButton.addEventListener('click', prevImage);
+                nextButton.addEventListener('click', () => nextImage('click'));
+                prevButton.addEventListener('click', () => prevImage('click'));
 
                 dots.forEach((dot, index) => {
                     dot.addEventListener('click', () => {
+                        const direction = index > currentIndex ? 'next' : index < currentIndex ? 'previous' : 'same';
                         showImage(index);
-                        
-                        // Track dot navigation
-                        gtag('event', 'alojamiento_carousel_interaction', {
-                            'event_category': 'Engagement',
-                            'event_label': `${roomTitle} - Carousel Dot Navigation`,
-                            'room_name': roomTitle,
-                            'page': 'alojamiento',
-                            'carousel_action': 'dot_navigation',
-                            'image_index': index,
-                            'value': 1
-                        });
+                        trackNavigation(direction, 'dot', index);
                     });
                 });
 
                 // Keyboard navigation
                 carousel.addEventListener('keydown', (e) => {
                     if (e.key === 'ArrowLeft') {
-                        prevImage();
+                        prevImage('keyboard');
                     }
                     if (e.key === 'ArrowRight') {
                         nextImage('keyboard');
@@ -968,7 +946,7 @@
                         nextImage('swipe'); // Swipe left
                     }
                     if (touchEndX - touchStartX > 50) {
-                        prevImage(); // Swipe right
+                        prevImage('swipe'); // Swipe right
                     }
                 });
 

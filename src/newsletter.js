@@ -21,7 +21,6 @@ class NewsletterHandler {
     bindFormEvents() {
         const form = document.querySelector(this.formSelector);
         if (!form) {
-            console.warn(`Newsletter form not found: ${this.formSelector}`);
             return;
         }
 

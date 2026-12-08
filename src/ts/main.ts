@@ -14,7 +14,6 @@ import {
 // Initialize page based on current path
 function initPage(): void {
   const pageName = window.location.pathname.split('/').pop() || 'index.html';
-  console.log('Initializing page:', pageName);
 
   // Initialize global components
   initGlobalHeader();
@@ -145,9 +144,6 @@ function initExternalLinks(): void {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js')
-      .then(() => {
-        console.log('ServiceWorker registration successful');
-      })
       .catch(error => {
         console.error('ServiceWorker registration failed:', error);
       });

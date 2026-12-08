@@ -117,6 +117,32 @@ test('analytics and Meta load only after cookie consent, and the choice persists
   }
 });
 
+test('consent loader respects pages that only use GA4 or Meta', async () => {
+  for (const [disabled, expected, excluded] of [
+    ['meta', 'googletagmanager.com/gtag/js', 'connect.facebook.net/en_US/fbevents.js'],
+    ['ga', 'connect.facebook.net/en_US/fbevents.js', 'googletagmanager.com/gtag/js'],
+  ]) {
+    const page = await openPage('/offline.html');
+    try {
+      const scripts = await page.evaluate(async (provider) => {
+        localStorage.setItem('termopilas_cookie_consent', 'accepted');
+        const script = document.createElement('script');
+        script.src = '/assets/js/consent.js';
+        script.setAttribute(`data-${provider}`, 'false');
+        const done = new Promise((resolve) => { script.onload = resolve; });
+        document.head.appendChild(script);
+        await done;
+        return [...document.querySelectorAll('script[src]')].map((element) => element.src);
+      }, disabled);
+      assert.ok(scripts.some((url) => url.includes(expected)), `${expected} should load`);
+      assert.ok(!scripts.some((url) => url.includes(excluded)), `${excluded} should stay blocked`);
+    } finally {
+      await page.evaluate(() => localStorage.removeItem('termopilas_cookie_consent'));
+      await page.close();
+    }
+  }
+});
+
 test('key pages keep a hero, main content and contact footer on desktop and mobile', async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     for (const route of ['/', '/alojamiento.html', '/tour.html', '/salon.html']) {
@@ -168,6 +194,32 @@ test('room filters, carousel and booking links remain usable', async () => {
     const bookingLinks = await page.$$eval('.room-card .book-button', (links) => links.map((link) => link.href));
     assert.equal(bookingLinks.length, total);
     assert.ok(bookingLinks.every((href) => href.startsWith('https://engine.lobbypms.com/')));
+  } finally { await page.close(); }
+});
+
+test('carousel navigation reports one event name with direction and method', async () => {
+  const page = await openPage('/alojamiento.html');
+  try {
+    const events = await page.evaluate(() => {
+      const observed = [];
+      window.gtag = (...args) => observed.push(args);
+      const carousel = document.querySelector('.room-card .room-carousel');
+      carousel.querySelector('.carousel-button.next').click();
+      carousel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      carousel.querySelectorAll('.dot')[2].click();
+      const start = new Event('touchstart');
+      Object.defineProperty(start, 'touches', { value: [{ clientX: 200 }] });
+      carousel.dispatchEvent(start);
+      const end = new Event('touchend');
+      Object.defineProperty(end, 'changedTouches', { value: [{ clientX: 100 }] });
+      carousel.dispatchEvent(end);
+      return observed;
+    });
+    assert.equal(events.length, 4);
+    assert.ok(events.every((event) => event[1] === 'alojamiento_carousel_navigate'));
+    assert.deepEqual(events.map((event) => event[2].method), ['click', 'keyboard', 'dot', 'swipe']);
+    assert.deepEqual(events.map((event) => event[2].direction), ['next', 'previous', 'next', 'next']);
+    assert.ok(events.every((event) => event[2].room_name));
   } finally { await page.close(); }
 });
 

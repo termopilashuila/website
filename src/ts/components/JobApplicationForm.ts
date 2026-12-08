@@ -116,7 +116,6 @@ export class JobApplicationForm {
         formData.forEach((value, key) => { formDataObj[key] = value instanceof File ? value.name : value; });
         
         this.setFormState('loading', 'Enviando formulario...');
-        console.log('Starting form submission...');
         
         try {
             await fetch(this.FORM_ENDPOINT, {
@@ -128,7 +127,6 @@ export class JobApplicationForm {
                 body: JSON.stringify(formDataObj)
             });
             
-            console.log('Form submission completed successfully');
             const successMessage = `✅ ¡Aplicación enviada exitosamente!\n\n${this.formatSubmittedData(formDataObj)}\n\n🎉 ¡Gracias por tu aplicación! Te contactaremos pronto.`;
             this.setFormState('success', successMessage);
             this.form.reset();

@@ -39,7 +39,6 @@ class DiscountPopupHandler {
         this.getDOMElements();
         
         if (!this.elements.popup) {
-            console.warn('[Discount Popup] Popup element not found');
             return;
         }
 
@@ -63,7 +62,6 @@ class DiscountPopupHandler {
         // Close button
         if (this.elements.closeBtn) {
             this.elements.closeBtn.addEventListener('click', () => {
-                console.log('[Discount Popup] Close button clicked');
                 this.trackEvent('discount_popup_closed', 'engagement', 'close_button');
                 this.hidePopup();
             });
@@ -72,7 +70,6 @@ class DiscountPopupHandler {
         // Close popup when clicking outside the modal content
         this.elements.popup.addEventListener('click', (e) => {
             if (e.target === this.elements.popup) {
-                console.log('[Discount Popup] Backdrop clicked, closing popup');
                 this.trackEvent('discount_popup_closed', 'engagement', 'backdrop_click');
                 this.hidePopup();
             }
@@ -93,17 +90,14 @@ class DiscountPopupHandler {
     }
 
     schedulePopup() {
-        console.log(`[Discount Popup] Scheduling popup with ${this.config.popupDelay / 1000} second delay`);
         setTimeout(() => this.showPopup(), this.config.popupDelay);
     }
 
     showPopup() {
         if (this.popupShown) {
-            console.log('[Discount Popup] Popup already shown, skipping');
             return;
         }
         
-        console.log('[Discount Popup] Showing popup');
         this.elements.popup.style.display = 'flex';
         this.popupShown = true;
         this.timer = this.config.timerDuration;
@@ -117,7 +111,6 @@ class DiscountPopupHandler {
     }
 
     hidePopup() {
-        console.log('[Discount Popup] Hiding popup');
         this.elements.popup.style.display = 'none';
         this.clearTimer();
     }
@@ -133,7 +126,6 @@ class DiscountPopupHandler {
             }
             
             if (this.timer <= 0) {
-                console.log('[Discount Popup] Timer expired, hiding popup');
                 this.trackEvent('discount_popup_timeout', 'engagement', 'timer_expired');
                 this.hidePopup();
             }
@@ -149,32 +141,23 @@ class DiscountPopupHandler {
 
     handleFormSubmission(event) {
         event.preventDefault();
-        console.log('[Discount Popup] Form submission started');
         
         const email = this.elements.emailInput.value.trim();
-        console.log('[Discount Popup] Email input value:', email);
         
         if (!this.validateEmail(email)) {
-            console.warn('[Discount Popup] Email validation failed:', email);
             this.showError('Por favor ingresa un correo válido.');
             return;
         }
         
-        console.log('[Discount Popup] Email validation passed');
         this.hideError();
         this.submitEmail(email);
     }
 
     async submitEmail(email) {
-        console.log('[Discount Popup] Sending request to backend...');
-        
         try {
             const params = new URLSearchParams();
             params.append('email', email);
-            
-            const requestStartTime = Date.now();
-            console.log('[Discount Popup] Request started at:', new Date().toISOString());
-            
+
             const response = await fetch(this.config.backendUrl, {
                 method: 'POST',
                 headers: { 
@@ -182,18 +165,13 @@ class DiscountPopupHandler {
                 },
                 body: params.toString()
             });
-            
-            const requestDuration = Date.now() - requestStartTime;
-            console.log(`[Discount Popup] Response received in ${requestDuration}ms`);
-            console.log('[Discount Popup] Response status:', response.status, response.statusText);
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
             
             const responseText = await response.text();
-            console.log('[Discount Popup] Raw response text:', responseText);
-            
+
             const data = this.parseResponse(responseText);
             this.handleResponse(data, email);
             
@@ -207,36 +185,27 @@ class DiscountPopupHandler {
     parseResponse(responseText) {
         try {
             const data = JSON.parse(responseText);
-            console.log('[Discount Popup] Successfully parsed JSON response:', data);
             return data;
-        } catch (jsonError) {
-            console.warn('[Discount Popup] Response is not JSON, attempting to parse as text:', jsonError.message);
-            
+        } catch {
             // Check if response contains success indicators
             if (responseText.toLowerCase().includes('success') || 
                 responseText.toLowerCase().includes('ok') ||
                 responseText === 'Success') {
-                console.log('[Discount Popup] Detected success response in text format');
                 return { result: 'success' };
             } else {
-                console.error('[Discount Popup] Unknown response format:', responseText);
-                return { result: 'error', error: 'Invalid response format: ' + responseText };
+                return { result: 'error', error: 'Invalid response format' };
             }
         }
     }
 
     handleResponse(data, email) {
-        console.log('[Discount Popup] Backend response:', data);
-        
         if (data.result === 'success') {
-            console.log('[Discount Popup] Email submission successful for:', email);
             this.showSuccess();
             
             this.trackEvent('discount_popup_success', 'engagement', 'email_collected', {
                 custom_parameter_email_domain: email.split('@')[1] || 'unknown'
             });
         } else {
-            console.error('[Discount Popup] Backend returned error:', data.error || 'Unknown error');
             this.showError('Hubo un error. Intenta de nuevo.');
             
             this.trackEvent('discount_popup_backend_error', 'error', data.error || 'backend_error');
@@ -271,13 +240,11 @@ class DiscountPopupHandler {
 
     validateEmail(email) {
         const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        console.log(`[Discount Popup] Email validation result for "${email}":`, isValid);
         return isValid;
     }
 
     trackEvent(eventName, category, label, additionalParams = {}) {
         if (window.gtag && typeof window.gtag === 'function') {
-            console.log(`[Discount Popup] Tracking event: ${eventName}`);
             window.gtag('event', eventName, {
                 'event_category': category,
                 'event_label': label,
@@ -323,4 +290,4 @@ window.discountPopupHandler = new DiscountPopupHandler();
 // Export for module usage
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = DiscountPopupHandler;
-} 
+}
