@@ -63,11 +63,14 @@ test.before(async () => {
     });
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  // Resolve a production hostname to the local fixture, so consent tests cover
+  // the production guard without contacting any external service.
+  baseUrl = `http://termopilas.co:${server.address().port}`;
   browser = await puppeteer.launch({
     executablePath: chromePath(),
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--no-proxy-server',
+      '--host-resolver-rules=MAP termopilas.co 127.0.0.1'],
   });
 });
 

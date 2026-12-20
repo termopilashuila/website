@@ -2,6 +2,9 @@
   'use strict';
 
   var key = 'termopilas_cookie_consent';
+  // Production hosts only: local previews must not contaminate GA4 or Meta.
+  if (['termopilas.co', 'www.termopilas.co', 'blog.termopilas.co', 'eventos.termopilas.co', 'tienda.termopilas.co'].indexOf(location.hostname) === -1) return;
+
   var gaId = 'G-2406CNRCX9';
   var metaId = '760911966545667';
   var scriptTag = document.currentScript;
@@ -26,11 +29,15 @@
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
-      window.gtag('config', gaId);
+      window.gtag('config', gaId, { cookie_domain: 'termopilas.co' });
       var ga = document.createElement('script');
       ga.async = true;
       ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
       document.head.appendChild(ga);
+      var journey = document.createElement('script');
+      journey.src = 'https://termopilas.co/assets/js/store-journey.js?v=1';
+      journey.defer = true;
+      document.head.appendChild(journey);
       window.dispatchEvent(new Event('termopilas:analytics-ready'));
     }
 
