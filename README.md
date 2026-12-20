@@ -44,6 +44,17 @@ venta confirmada. Las conversiones finales deben conciliarse con LobbyPMS,
 Chatwoot/WhatsApp y HiEvents. El carrusel de alojamiento usa un solo nombre
 de evento con la acción y habitación como parámetros.
 
+La guía de restaurantes del blog enlaza a alojamiento y tours con
+`?ref=restaurantes_rivera`. La guía envía `blog_cta_click` con `article_slug`
+y `destination`; la página de destino envía `blog_guide_arrival` con esos
+mismos parámetros cuando el visitante acepta las cookies. Si desde esa página
+abre LobbyPMS o WhatsApp, el evento de intención incluye `article_slug`.
+En GA4, comparar usuarios/sesiones de `blog_guide_arrival` con los eventos de
+intención filtrados por `article_slug=lugares-para-comer-rivera`. Estos clics
+no confirman una reserva; el resultado final requiere conciliación con
+LobbyPMS o WhatsApp. Para ver `article_slug` y `destination` en informes de
+GA4, registrarlos como dimensiones personalizadas de evento.
+
 ## Estructura del proyecto
 
 ```

@@ -4,6 +4,7 @@ import { initFooter, initGlobalFooter } from './components/footer';
 import { initBlogCategoryFiltering } from './components/blog';
 import { initTourExperienceLazyLoading } from './components/tour';
 import { initConversionTracking } from './utils/conversionTracking';
+import { initBlogGuideTracking } from './utils/blogGuideTracking';
 import {
   initScrollAnimations,
   initNavbarScroll,
@@ -27,6 +28,7 @@ function initPage(): void {
   initSmoothScroll();
   initExternalLinks();
   initConversionTracking();
+  initBlogGuideTracking();
 
   // Initialize page-specific components
   switch (pageName) {

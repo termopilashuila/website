@@ -31,6 +31,7 @@
       ga.async = true;
       ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
       document.head.appendChild(ga);
+      window.dispatchEvent(new Event('termopilas:analytics-ready'));
     }
 
     if (metaEnabled) {
