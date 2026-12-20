@@ -1,5 +1,5 @@
 // Finca Termópilas - Service Worker
-const CACHE_NAME = 'termopilas-cache-v2026.12.20.034423';
+const CACHE_NAME = 'termopilas-cache-v2026.12.20.220508';
 const urlsToCache = [
   '/',
   '/alojamiento.html',

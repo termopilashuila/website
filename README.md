@@ -850,3 +850,19 @@ Para más detalles, consulta `terraform/README.md`.
   - `npm run build:site`: compila sin redimensionar imágenes, arma `_site/` y lo verifica.
   - `npm run build`: igual que antes, con `resize-images` al inicio.
   - Ver el sitio publicado en local: `npm run build:site && python3 -m http.server -d _site 8000`.
+
+## Medición de tráfico hacia tienda
+
+El cargador consentido `assets/js/consent.js` carga
+`assets/js/store-journey.js` solo después de aceptar analítica, con GA4 configurado.
+El companion registra `store_link_click` (host de origen, ruta sin query, destino y
+ubicación del enlace) y `store_visit` en el host tienda; no modifica enlaces ni UTM.
+Usar `data-store-placement="home_products"`, por ejemplo, para distinguir un CTA;
+si falta, clasifica navegación, pie o contenido. Los eventos son intención/llegada,
+no ventas. Localhost y hosts fuera de producción no cargan GA ni Meta.
+
+Fuente canónica del companion y plan de crecimiento:
+[Selfhost: GROW-01 y roadmap](https://github.com/cecabrera/selfhost/tree/main/projects/termopilas/website/docs).
+Mantener `assets/js/store-journey.js` idéntico a la copia canónica de selfhost.
+Publicar estos assets antes de desplegar sus integraciones WooCommerce/HiEvents/Ghost.
+El permiso de cookies se conserva por origen; no se transfiere entre subdominios.
