@@ -1,5 +1,5 @@
 // Finca Termópilas - Service Worker
-const CACHE_NAME = 'termopilas-cache-v2026.12.20.220508';
+const CACHE_NAME = 'termopilas-cache-v2026.12.20.231305';
 const urlsToCache = [
   '/',
   '/alojamiento.html',
@@ -56,6 +56,12 @@ function isValidUrl(url) {
 // Network-first for navigation (HTML pages), cache-first for static assets
 self.addEventListener('fetch', event => {
   if (!isValidUrl(event.request.url)) {
+    return;
+  }
+
+  // Leave beacons, form submissions and third-party requests to the browser.
+  // Proxying them through cache.match/fetch can disrupt analytics on navigation.
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) {
     return;
   }
 
