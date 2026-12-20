@@ -1,3 +1,5 @@
+import { identifyBlogGuideReferral } from './blogGuideTracking';
+
 export type ConversionLink = {
   eventName: 'booking_engine_open' | 'whatsapp_link_open' | 'events_platform_open';
   productArea: 'alojamiento' | 'tour' | 'salon' | 'general';
@@ -41,10 +43,12 @@ export function initConversionTracking(): void {
     const analytics = (window as typeof window & { gtag?: (...args: unknown[]) => void }).gtag;
     if (!result || typeof analytics !== 'function') return;
 
+    const referral = identifyBlogGuideReferral(window.location.search, window.location.pathname);
     analytics('event', result.eventName, {
       product_area: result.productArea,
       destination_host: result.destinationHost,
       page_path: window.location.pathname,
+      article_slug: referral?.articleSlug,
       room_name: link.closest('.room-card')?.querySelector('.room-title')?.textContent?.trim() || undefined,
     });
   });

@@ -238,6 +238,26 @@ test('booking CTA reports intent without reporting a completed sale', async () =
   } finally { await page.close(); }
 });
 
+test('guide arrival and booking intent are attributed after cookie consent', async () => {
+  const page = await openPage('/alojamiento.html?ref=restaurantes_rivera');
+  try {
+    const before = await page.evaluate(() => (window.dataLayer || []).filter((item) => item[1] === 'blog_guide_arrival').length);
+    assert.equal(before, 0, 'arrival must wait for analytics consent');
+    await page.click('[data-cookie-choice="accepted"]');
+    const events = await page.evaluate(() => {
+      document.addEventListener('click', (event) => event.preventDefault(), true);
+      document.querySelector('.room-card .book-button').click();
+      return [...window.dataLayer].map((item) => [...item]);
+    });
+    const arrivals = events.filter((event) => event[1] === 'blog_guide_arrival');
+    const bookings = events.filter((event) => event[1] === 'booking_engine_open');
+    assert.equal(arrivals.length, 1);
+    assert.equal(arrivals[0][2].destination, 'alojamiento');
+    assert.equal(bookings.length, 1);
+    assert.equal(bookings[0][2].article_slug, 'lugares-para-comer-rivera');
+  } finally { await page.close(); }
+});
+
 test('guest notices stay after the room list', async () => {
   const page = await openPage('/alojamiento.html');
   try {
